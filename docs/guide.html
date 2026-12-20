@@ -2,53 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Guide PDF — Cream Language</title>
-  <link rel="stylesheet" href="style.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title data-en="Guide PDF — Cream Language" data-ru="Гайд PDF — язык Cream">Guide PDF — Cream Language</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="site.css"/>
+  <script>try{var s=JSON.parse(localStorage.getItem('cream-site-v3')||'{}'),d=document.documentElement,m=matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=(s.theme==='dark'||((s.theme||'auto')==='auto'&&m))?'dark':'light'}catch(e){}</script>
 </head>
 <body>
-  <div class="scanlines"></div><div class="noise"></div>
-  <nav>
-    <button class="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
-    <a href="index.html" class="nav-logo"><span class="logo-bracket">[</span>cream<span class="logo-bracket">]</span></a>
-    <div class="nav-links">
-      <a href="index.html" data-en="Home" data-ru="Главная">Home</a>
-      <a href="docs.html" data-en="Docs" data-ru="Документация">Docs</a>
-      <a href="examples.html" data-en="Examples" data-ru="Примеры">Examples</a>
-      <a href="download.html" data-en="Download" data-ru="Скачать">Download</a>
-      <a href="faq.html">FAQ</a>
-      <a href="guide.html" class="active" data-en="Guide PDF" data-ru="Гайд PDF">Guide PDF</a>
-      <button class="lang-toggle" onclick="toggleLang()">RU</button>
-    </div>
-  </nav>
-  <div class="nav-drawer">
-    <a href="index.html" data-en="Home" data-ru="Главная">Home</a>
-    <a href="docs.html" data-en="Docs" data-ru="Документация">Docs</a>
-    <a href="examples.html" data-en="Examples" data-ru="Примеры">Examples</a>
-    <a href="download.html" data-en="Download" data-ru="Скачать">Download</a>
-    <a href="faq.html">FAQ</a>
-    <a href="guide.html" class="active" data-en="Guide PDF" data-ru="Гайд PDF">Guide PDF</a>
-    <div class="drawer-lang"><span data-en="Language:" data-ru="Язык:">Language:</span><button onclick="toggleLang()" class="lang-toggle">RU</button></div>
+<div class="bg"><div class="ph day"></div><div class="ph night"></div><div class="veil"></div><div class="rays"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<nav id="nav" data-glass="" data-k=".7" data-bz="18">
+  <a class="logo" href="index.html"><i></i>cream</a>
+  <div class="tabs" id="tabs">
+      <a class="tab" href="index.html" data-en="Home" data-ru="Главная">Home</a>
+      <a class="tab" href="docs.html" data-en="Docs" data-ru="Документация">Docs</a>
+      <a class="tab" href="examples.html" data-en="Examples" data-ru="Примеры">Examples</a>
+      <a class="tab" href="download.html" data-en="Download" data-ru="Скачать">Download</a>
+      <a class="tab" href="faq.html">FAQ</a>
+      <a class="tab on" href="guide.html" aria-current="page" data-en="Guide PDF" data-ru="Гайд PDF">Guide PDF</a>
+      <span class="drop" id="drop" data-glass="" data-k=".55" data-bz="16" hidden></span>
   </div>
+  <button type="button" class="apple-button gray ib" id="lang" aria-label="Switch language"><span class="lbl">RU</span></button>
+  <button type="button" class="apple-button gray ib" id="theme" aria-label="Switch light and dark theme"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button type="button" class="apple-button gray ib" id="gear" aria-label="Site settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+</nav>
 
-  <div class="guide-wrap">
-    <h1 data-en="Learning Guide" data-ru="Учебное пособие">Learning Guide</h1>
-    <p class="subtitle" data-en="A complete beginner-friendly PDF guide to learning Cream from scratch." data-ru="Полное PDF-пособие для изучения Cream с нуля, подходящее для начинающих.">A complete beginner-friendly PDF guide to learning Cream from scratch.</p>
+<main class="wrap">
+<div class="guide-wrap">
+    <div class="head-plate" data-glass=""><h1 data-en="Learning Guide" data-ru="Учебное пособие">Learning Guide</h1>
+    <p class="subtitle" data-en="A complete beginner-friendly PDF guide to learning Cream from scratch." data-ru="Полное PDF-пособие для изучения Cream с нуля, подходящее для начинающих.">A complete beginner-friendly PDF guide to learning Cream from scratch.</p></div>
 
-    <div class="pdf-card">
+    <div class="pdf-card" data-glass="">
       <div class="pdf-icon">📄</div>
       <div class="pdf-info">
         <div class="pdf-title" data-en="Cream Language — Complete Guide" data-ru="Cream Language — Полное руководство">Cream Language — Complete Guide</div>
         <div class="pdf-meta" data-en="v1.0 · PDF · ~80 pages · EN + RU" data-ru="v1.0 · PDF · ~80 страниц · EN + RU">v1.0 · PDF · ~80 pages · EN + RU</div>
         <a href="https://github.com/MauyaApps/cream-lang/releases/latest/download/cream-guide-v2.pdf"
-           class="btn-primary" style="font-size:0.82rem;padding:0.6rem 1.2rem">
+           class="apple-button small">
           ↓ <span data-en="Download PDF" data-ru="Скачать PDF">Download PDF</span>
         </a>
       </div>
     </div>
 
-    <h2 style="font-family:var(--font-display);font-size:1.1rem;color:#fff;margin:2.5rem 0 1rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border)" data-en="Table of Contents" data-ru="Содержание">Table of Contents</h2>
+    <div class="panel" data-glass=""><h2 class="sec-title" data-en="Table of Contents" data-ru="Содержание">Table of Contents</h2>
 
     <ul class="toc-list">
       <li><span class="toc-num">01</span><span data-en="Introduction to Cream" data-ru="Введение в Cream">Introduction to Cream</span></li>
@@ -63,16 +63,18 @@
       <li><span class="toc-num">10</span><span data-en="Working with Cream IDE" data-ru="Работа с Cream IDE">Working with Cream IDE</span></li>
       <li><span class="toc-num">11</span><span data-en="VS Code Extension Setup" data-ru="Настройка расширения VS Code">VS Code Extension Setup</span></li>
       <li><span class="toc-num">12</span><span data-en="10 Practice Projects" data-ru="10 учебных проектов">10 Practice Projects</span></li>
-    </ul>
+    </ul></div>
 
-    <div style="margin-top:2.5rem;padding:1.5rem;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--accent)">
-      <p style="font-size:0.8rem;color:var(--text-dim);line-height:1.8" data-en="The PDF guide is hosted on GitHub Releases. If the file is not yet available, check back after the next release or read the online documentation instead." data-ru="PDF-пособие размещено на GitHub Releases. Если файл ещё недоступен, проверьте после следующего релиза или читайте онлайн-документацию.">The PDF guide is hosted on GitHub Releases. If the file is not yet available, check back after the next release or read the online documentation instead.</p>
+    <div class="note" data-glass="" style="margin-top:24px">
+      <p data-en="The PDF guide is hosted on GitHub Releases. If the file is not yet available, check back after the next release or read the online documentation instead." data-ru="PDF-пособие размещено на GitHub Releases. Если файл ещё недоступен, проверьте после следующего релиза или читайте онлайн-документацию.">The PDF guide is hosted on GitHub Releases. If the file is not yet available, check back after the next release or read the online documentation instead.</p>
       <br/>
-      <a href="docs.html" class="btn-secondary" style="display:inline-flex;font-size:0.8rem" data-en="Read Online Docs →" data-ru="Читать документацию →">Read Online Docs →</a>
+      <a href="docs.html" class="apple-button glass small" data-glass="" style="--r:999px" data-en="Read Online Docs →" data-ru="Читать документацию →">Read Online Docs →</a>
     </div>
   </div>
+</main>
 
-  <footer><span>© 2025 MauyaApps</span><span>·</span><a href="https://github.com/MauyaApps/cream-lang" target="_blank">GitHub</a></footer>
-  <script src="nav.js"></script>
+<footer><span>© 2025 MauyaApps</span><span>·</span><a href="https://github.com/MauyaApps/cream-lang" target="_blank">GitHub</a></footer>
+
+<script src="site.js"></script>
 </body>
 </html>
