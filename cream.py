@@ -32,7 +32,6 @@ KEYWORDS = {
     "task", "wait", "together", "try", "on error",
     "struct", "yes", "no", "empty",
     "and", "or", "not", "say",
-    "page", "block", "card", "button", "text", "animation",
     "import", "match", "case", "assert",
     "break", "continue", "guard", "is",
 }
@@ -136,13 +135,24 @@ class Lexer:
         while self.current() in (' ', '\t'): self.advance()
 
     def read_string(self):
-        col_start = self.col; self.advance(); result = ""
-        while self.current() and self.current() != '"':
+        col_start = self.col; self.advance(); result = ""; depth = 0
+        while self.current() and (self.current() != '"' or depth > 0):
             if self.current() == '\\':
                 self.advance()
                 esc = self.advance()
                 result += {'n':'\n','t':'\t','"':'"','\\':'\\'}.get(esc, esc)
-            else: result += self.advance()
+            elif self.current() == '"':
+                # a string nested inside an {interpolation}: copy it verbatim
+                result += self.advance()
+                while self.current() and self.current() != '"':
+                    if self.current() == '\\': result += self.advance()
+                    result += self.advance()
+                if self.current(): result += self.advance()
+            else:
+                ch = self.advance()
+                if ch == '{': depth += 1
+                elif ch == '}' and depth > 0: depth -= 1
+                result += ch
         if not self.current():
             raise LexerError("Незакрытая строка", self.line, col_start, self.source)
         self.advance()
@@ -200,17 +210,37 @@ class Lexer:
         else:
             self.tokens.append(Token(TT.IDENT, word, self.line, col_start))
 
+    @staticmethod
+    def _bracket_delta(line):
+        """Net change of open brackets on a line, ignoring strings and -- comments."""
+        d = 0; i = 0; n = len(line)
+        while i < n:
+            c = line[i]
+            if c == '"':
+                i += 1
+                while i < n and line[i] != '"':
+                    i += 2 if line[i] == '\\' else 1
+            elif c == '-' and line[i + 1:i + 2] == '-': break
+            elif c in '([{': d += 1
+            elif c in ')]}': d -= 1
+            i += 1
+        return d
+
     def handle_indents(self, lines):
-        indent_stack = [0]; result = []
+        indent_stack = [0]; result = []; depth = 0
         for line_num, line in enumerate(lines, 1):
             stripped = line.lstrip()
             if not stripped or stripped.startswith('--'):
                 if stripped and stripped.startswith('///'):
                     result.append(("DOC", stripped[3:].strip(), line_num))
                 continue
+            if depth > 0:
+                # continuation of a multi-line (...) [...] {...}: indentation is not significant
+                result.append(("LINE", stripped, line_num)); depth = max(0, depth + self._bracket_delta(stripped)); continue
             if stripped.startswith('|'):
                 result.append(("LINE", stripped, line_num)); continue
             indent = len(line) - len(line.lstrip(' '))
+            depth = max(0, self._bracket_delta(stripped))
             if indent > indent_stack[-1]:
                 indent_stack.append(indent)
                 result.append(Token(TT.INDENT, indent, line_num, 1))
@@ -399,6 +429,14 @@ class BreakSignal(Exception): pass
 
 class ContinueSignal(Exception): pass
 
+class BreakStmt(Node): pass
+
+class ContinueStmt(Node): pass
+
+class SetTarget(Node):
+    """obj.field = value  /  obj[index] = value"""
+    def __init__(self, target, value): self.target = target; self.value = value
+
 class Say(Node):
     def __init__(self, value): self.value = value
 
@@ -568,15 +606,10 @@ class Parser:
             if kw == "assert":   return self.parse_assert()
             if kw == "break":
                 line = tok.line; self.advance(); self.skip_newlines()
-                return self._mark(Say(None), line).__class__.__mro__
-                # break/continue handled as signals
-                self.advance(); self.skip_newlines()
-                node = Say(None); node.__class__ = type('BreakNode', (Node,), {})
-                node.line = tok.line; return node
+                return self._mark(BreakStmt(), line)
             if kw == "continue":
-                self.advance(); self.skip_newlines()
-                node = Say(None); node.__class__ = type('ContinueNode', (Node,), {})
-                node.line = tok.line; return node
+                line = tok.line; self.advance(); self.skip_newlines()
+                return self._mark(ContinueStmt(), line)
             if kw == "guard":    return self.parse_guard()
         if tok.type == TT.IDENT and self.peek().type == TT.ASSIGN:
             saved_pos = self.pos; names = [self.advance().value]
@@ -586,7 +619,11 @@ class Parser:
             return self.parse_multi_assign(names)
         if tok.type == TT.IDENT and self.peek().type in AUG_ASSIGN_OPS:
             return self.parse_aug_assign()
-        expr = self.parse_expression(); self.skip_newlines(); return expr
+        expr = self.parse_expression()
+        if self.check(TT.ASSIGN) and isinstance(expr, (FieldAccess, IndexAccess)):
+            line = tok.line; self.advance(); value = self.parse_pipeline(); self.skip_newlines()
+            return self._mark(SetTarget(expr, value), line)
+        self.skip_newlines(); return expr
 
     def parse_say(self):
         line = self.current().line; self.advance()
@@ -703,7 +740,7 @@ class Parser:
             if self.check(TT.DEDENT): break
             fname = self.expect(TT.IDENT).value; self.expect(TT.COLON); tok = self.current()
             if tok.type in (TT.IDENT, TT.KEYWORD): ftype = self.advance().value
-            else: raise ParseError(f"Ожидался тип поля", tok, self.source)
+            else: raise ParseError("Ожидался тип поля", tok, self.source)
             default = None
             if self.check(TT.ASSIGN): self.advance(); default = self.parse_expression()
             fields.append((fname, ftype, default)); self.skip_newlines()
@@ -812,13 +849,14 @@ class Parser:
     def parse_call_or_ident(self): return self.parse_postfix()
 
     def parse_args(self):
-        self.expect(TT.LPAREN); args = []
+        self.expect(TT.LPAREN); args = []; self.skip_newlines()
         while not self.check(TT.RPAREN):
             if self.check(TT.IDENT) and self.peek().type == TT.ARROW:
                 param = self.advance().value; self.advance()
                 args.append(Lambda(param, self.parse_expression()))
             else: args.append(self.parse_expression())
-            if self.check(TT.COMMA): self.advance()
+            self.skip_newlines()
+            if self.check(TT.COMMA): self.advance(); self.skip_newlines()
         self.expect(TT.RPAREN); return args
 
     def parse_primary(self):
@@ -841,7 +879,7 @@ class Parser:
         raise ParseError(f"Неожиданный токен: {tok.type} {repr(tok.value)}", tok, self.source)
 
     def parse_list(self):
-        self.expect(TT.LBRACKET)
+        self.expect(TT.LBRACKET); self.skip_newlines()
         if self.check(TT.RBRACKET): self.advance(); return ListLiteral([])
         elements = []; spreads = []; has_spread = False
         if self.check(TT.SPREAD):
@@ -856,13 +894,15 @@ class Parser:
             if self.check_keyword("if"): self.advance(); condition = self.parse_expression()
             self.expect(TT.RBRACKET)
             return ListComprehension(first, var, iterable, condition)
+        self.skip_newlines()
         while self.check(TT.COMMA):
-            self.advance()
+            self.advance(); self.skip_newlines()
             if self.check(TT.RBRACKET): break
             if self.check(TT.SPREAD):
                 self.advance(); spreads.append(len(elements))
                 elements.append(self.parse_expression()); has_spread = True
             else: elements.append(self.parse_expression())
+            self.skip_newlines()
         self.expect(TT.RBRACKET)
         return ListLiteral(elements, spreads=spreads if has_spread else None)
 
@@ -966,6 +1006,7 @@ class Interpreter:
         self.docs = {}
         self._source = None
         self._profile_data = {}
+        self._interp_cache = {}
         self._setup_builtins()
 
     def _pkg_dir(self):
@@ -1161,8 +1202,8 @@ class Interpreter:
         env.set("input",   _Builtin(lambda args: input(cs(args[0]) if args else ""), "input"))
         env.set("length",  _Builtin(lambda args: len(args[0]), "length"))
         env.set("sum",     _Builtin(lambda args: sum(args[0]) if isinstance(args[0], list) else args[0], "sum"))
-        env.set("min",     _Builtin(lambda args: min(args[0]) if isinstance(args[0], list) else args[0], "min"))
-        env.set("max",     _Builtin(lambda args: max(args[0]) if isinstance(args[0], list) else args[0], "max"))
+        env.set("min",     _Builtin(lambda args: min(args[0]) if len(args) == 1 and isinstance(args[0], list) else min(args), "min"))
+        env.set("max",     _Builtin(lambda args: max(args[0]) if len(args) == 1 and isinstance(args[0], list) else max(args), "max"))
         env.set("abs",     _Builtin(lambda args: abs(args[0]), "abs"))
         env.set("round",   _Builtin(lambda args: round(args[0], int(args[1]) if len(args) > 1 else 0), "round"))
         env.set("number",  _Builtin(lambda args: float(args[0]) if '.' in str(args[0]) else int(float(str(args[0]))), "number"))
@@ -1683,12 +1724,37 @@ class Interpreter:
         return str(value)
 
     def _interpolate(self, s, env):
-        import re as _re_local
-        def replace(m):
-            var_name = m.group(1)
-            try: return self._cream_str(env.get(var_name))
-            except: return m.group(0)
-        return _re_local.sub(r'\{(\w+)\}', replace, s)
+        if '{' not in s: return s
+        out = []; i = 0; n = len(s)
+        while i < n:
+            c = s[i]
+            if c != '{': out.append(c); i += 1; continue
+            depth = 0; j = i; q = False
+            while j < n:                                  # find the matching brace, skipping nested strings
+                ch = s[j]
+                if ch == '"': q = not q
+                elif not q and ch == '{': depth += 1
+                elif not q and ch == '}':
+                    depth -= 1
+                    if depth == 0: break
+                j += 1
+            if j >= n: out.append(s[i:]); break
+            inner = s[i + 1:j]; raw = s[i:j + 1]
+            out.append(self._interp_expr(inner, raw, env)); i = j + 1
+        return "".join(out)
+
+    def _interp_expr(self, inner, raw, env):
+        if not inner.strip(): return raw
+        try:
+            ast = self._interp_cache.get(inner)
+            if ast is None:
+                parser = Parser(Lexer(inner.strip()).tokenize(), source=inner)
+                ast = parser.parse_expression(); parser.skip_newlines()
+                if not parser.check(TT.EOF): return raw        # not a plain expression, keep the text
+                self._interp_cache[inner] = ast
+            return self._cream_str(self.eval_expr(ast, env))
+        except Exception:
+            return raw
 
     def _enrich_error(self, e, node):
         if not e.line and hasattr(node, 'line') and node.line: e.line = node.line
@@ -1776,6 +1842,21 @@ class Interpreter:
             if not cond:
                 self.exec_block(node.else_body, Environment(env))
                 raise ContinueSignal()
+
+        elif isinstance(node, BreakStmt): raise BreakSignal()
+        elif isinstance(node, ContinueStmt): raise ContinueSignal()
+
+        elif isinstance(node, SetTarget):
+            t = node.target; obj = self.eval_expr(t.obj, env); value = self.eval_expr(node.value, env)
+            if isinstance(t, FieldAccess):
+                if isinstance(obj, CreamStruct): obj.fields[t.field] = value
+                elif isinstance(obj, dict): obj[t.field] = value
+                else: raise CreamRuntimeError(f"Нельзя изменить поле у {type(obj).__name__}", code=ErrorCode.TYPE_ERROR)
+            else:
+                index = self.eval_expr(t.index, env)
+                try: obj[index if isinstance(obj, dict) else int(index)] = value
+                except (IndexError, KeyError, TypeError, ValueError) as e:
+                    raise CreamRuntimeError(f"Ошибка индекса: {e}", code=ErrorCode.INDEX_ERROR)
 
         elif isinstance(node, Say):
             print(self._cream_str(self.eval_expr(node.value, env)))
@@ -1948,8 +2029,9 @@ class Interpreter:
             for i, (param_name, param_default) in enumerate(callee.params):
                 if i < len(args): local.set(param_name, args[i])
                 elif param_default is not None: local.set(param_name, self.eval_expr(param_default, env))
-                else: self.call_stack.pop()
-                raise CreamRuntimeError(f"Не передан аргумент '{param_name}' в {callee.name}()", code=ErrorCode.ARITY_ERROR)
+                else:
+                    self.call_stack.pop()
+                    raise CreamRuntimeError(f"Не передан аргумент '{param_name}' в {callee.name}()", code=ErrorCode.ARITY_ERROR)
             try:
                 is_tail = (len(callee.body) == 1 and isinstance(callee.body[0], Return)
                            and isinstance(callee.body[0].value, Call))

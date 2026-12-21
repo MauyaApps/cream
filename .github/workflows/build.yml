@@ -1,45 +1,56 @@
-const vscode = require('vscode');
+name: CI
 
-function activate(context) {
-    console.log('Cream Language extension activated');
+on:
+  push:
+    branches: [main]
+  pull_request:
 
-    const statusBar = vscode.window.createStatusBarItem(
-        vscode.StatusBarAlignment.Left, 100
-    );
-    statusBar.text = '$(code) Cream';
-    statusBar.tooltip = 'Cream Language — creamlang.org';
+jobs:
+  interpreter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Syntax check
+        run: python -m py_compile cream.py cream_ide_standalone.py
+      - name: Lint (undefined names and real errors)
+        run: |
+          pip install pyflakes
+          ! python -m pyflakes cream.py | grep -E "undefined name|unable to detect|syntax error"
+      - name: Tests
+        run: python -m unittest discover -s tests -v
 
-    context.subscriptions.push(
-        vscode.window.onDidChangeActiveTextEditor(editor => {
-            if (editor && editor.document.languageId === 'cream') {
-                statusBar.show();
-            } else {
-                statusBar.hide();
-            }
-        })
-    );
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check extension script and JSON files
+        run: |
+          node --check vscode-extension/extension.js
+          for f in vscode-extension/package.json vscode-extension/language-configuration.json vscode-extension/syntaxes/*.json vscode-extension/snippets/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"
+          done
 
-    const runCmd = vscode.commands.registerCommand('cream.runFile', () => {
-        const editor = vscode.window.activeTextEditor;
-        if (!editor) return;
-
-        const file = editor.document.fileName;
-        const terminal = vscode.window.createTerminal('Cream');
-        terminal.show();
-        terminal.sendText(`cream "${file}"`);
-    });
-    
-    const newCmd = vscode.commands.registerCommand('cream.newFile', async () => {
-        const doc = await vscode.workspace.openTextDocument({
-            language: 'cream',
-            content: '-- New Cream file\nname = "World"\nsay "Hello, {name}!"\n'
-        });
-        vscode.window.showTextDocument(doc);
-    });
-
-    context.subscriptions.push(statusBar, runCmd, newCmd);
-}
-
-function deactivate() {}
-
-module.exports = { activate, deactivate };
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Page shells are up to date
+        run: |
+          python tools/gen-shells.py
+          git diff --exit-code docs
+      - name: JavaScript syntax
+        run: |
+          node --check docs/site.js
+          for f in docs/pages/*.js; do node --input-type=module --check < "$f" && echo "ok $f"; done

@@ -123,7 +123,7 @@ python cream_ide_standalone.py</code></pre>
       <p data-en="Syntax highlighting, snippets (if, action, repeat, pipe...), comment toggling with --." data-ru="Подсветка синтаксиса, сниппеты (if, action, repeat, pipe...), комментарии через --.">Syntax highlighting, snippets, comment toggling with --.</p>
 
       <h2 id="browser" data-en="Run in Browser" data-ru="Запуск в браузере">Run in Browser</h2>
-      <p data-en="Open docs/cream-lang.html from the repo in any browser — write and run Cream code instantly, no install needed." data-ru="Откройте docs/cream-lang.html из репозитория в любом браузере — пишите и запускайте Cream без установки.">Open docs/cream-lang.html from the repo in any browser.</p>
+      <p data-en="A browser playground is not available yet. Use Cream IDE, the VS Code extension or the cream command to run code." data-ru="Онлайн-редактор в браузере пока недоступен. Запускайте код в Cream IDE, в расширении VS Code или командой cream.">A browser playground is not available yet. Use Cream IDE, the VS Code extension or the cream command to run code.</p>
     </div>
   </div>
 `;
