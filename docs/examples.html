@@ -4,124 +4,18 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title data-en="Examples — Cream Language" data-ru="Примеры — язык Cream">Examples — Cream Language</title>
+  <meta name="description" content="Example programs in the Cream programming language."/>
   <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="site.css"/>
+  <link rel="stylesheet" href="/site.css?v=d2227be601"/>
+  <link rel="modulepreload" href="/pages/examples.js?v=d2227be601"/>
   <script>if(/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)</script>
   <script>try{var s=JSON.parse(localStorage.getItem('cream-site-v3')||'{}'),d=document.documentElement,m=matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=(s.theme==='dark'||((s.theme||'auto')==='auto'&&m))?'dark':'light'}catch(e){}</script>
+  <script src="/site.js?v=d2227be601" defer></script>
 </head>
-<body>
-<div class="bg"><div class="ph day"></div><div class="ph night"></div><div class="veil"></div><div class="rays"></div></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
-
-<nav id="nav" data-glass="" data-k=".7" data-bz="18">
-  <a class="logo" href="/"><i></i>cream</a>
-  <div class="tabs" id="tabs">
-      <a class="tab" href="/" data-en="Home" data-ru="Главная">Home</a>
-      <a class="tab" href="/docs" data-en="Docs" data-ru="Документация">Docs</a>
-      <a class="tab on" href="/examples" aria-current="page" data-en="Examples" data-ru="Примеры">Examples</a>
-      <a class="tab" href="/download" data-en="Download" data-ru="Скачать">Download</a>
-      <a class="tab" href="/faq">FAQ</a>
-      <a class="tab" href="/guide" data-en="Guide PDF" data-ru="Гайд PDF">Guide PDF</a>
-      <span class="drop" id="drop" data-glass="" data-k=".55" data-bz="16" hidden></span>
-  </div>
-  <button type="button" class="apple-button gray ib" id="lang" aria-label="Switch language"><span class="lbl">RU</span></button>
-  <button type="button" class="apple-button gray ib" id="theme" aria-label="Switch light and dark theme"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
-  <button type="button" class="apple-button gray ib" id="gear" aria-label="Site settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
-</nav>
-
-<main class="wrap">
-<div class="page-header" data-glass="">
-    <h1 data-en="Code Examples" data-ru="Примеры кода">Code Examples</h1>
-    <p data-en="Real Cream programs to get you started." data-ru="Настоящие программы на Cream для быстрого старта.">Real Cream programs to get you started.</p>
-  </div>
-
-  <div class="examples-grid">
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="Hello World" data-ru="Hello World">Hello World</div>
-      <pre><code><span class="kw">--</span> <span class="cm">Hello World in Cream</span>
-name = <span class="str">"World"</span>
-<span class="fn">say</span> <span class="str">"Hello, {name}!"</span></code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title">FizzBuzz</div>
-      <pre><code><span class="kw">for each</span> n <span class="kw">in</span> <span class="fn">range</span>(1, 101)
-    <span class="kw">if</span> n % 15 == 0
-        <span class="fn">say</span> <span class="str">"FizzBuzz"</span>
-    <span class="kw">or if</span> n % 3 == 0
-        <span class="fn">say</span> <span class="str">"Fizz"</span>
-    <span class="kw">or if</span> n % 5 == 0
-        <span class="fn">say</span> <span class="str">"Buzz"</span>
-    <span class="kw">else</span>
-        <span class="fn">say</span> n</code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="Pipeline" data-ru="Пайплайн">Pipeline</div>
-      <pre><code><span class="kw">--</span> <span class="cm">Filter evens, square, sum</span>
-numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-result = numbers
-    | <span class="fn">filter</span>(x → x % 2 == 0)
-    | <span class="fn">map</span>(x → x * x)
-    | <span class="fn">sum</span>
-<span class="fn">say</span> <span class="str">"Result: {result}"</span></code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="Functions" data-ru="Функции">Functions</div>
-      <pre><code><span class="kw">action</span> <span class="fn">greet</span>(name, greeting = <span class="str">"Hello"</span>)
-    <span class="kw">return</span> <span class="str">"{greeting}, {name}!"</span>
-
-<span class="fn">say</span> <span class="fn">greet</span>(<span class="str">"Mauya"</span>)
-<span class="fn">say</span> <span class="fn">greet</span>(<span class="str">"World"</span>, <span class="str">"Hi"</span>)</code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="Repeat Loop" data-ru="Цикл repeat">Repeat Loop</div>
-      <pre><code><span class="kw">repeat</span> <span class="num">3</span>
-    <span class="fn">say</span> <span class="str">"Cream is simple!"</span>
-
-<span class="kw">--</span> <span class="cm">Countdown</span>
-count = <span class="num">5</span>
-<span class="kw">repeat</span> <span class="num">5</span>
-    <span class="fn">say</span> count
-    count = count - <span class="num">1</span></code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="Struct" data-ru="Структура">Struct</div>
-      <pre><code><span class="kw">struct</span> Point
-    x: number
-    y: number
-
-p = <span class="fn">Point</span>(<span class="num">10</span>, <span class="num">20</span>)
-<span class="fn">say</span> <span class="str">"Point: {p.x}, {p.y}"</span></code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="Error Handling" data-ru="Обработка ошибок">Error Handling</div>
-      <pre><code><span class="kw">try</span>
-    data = <span class="fn">net</span>(<span class="str">"https://api.example.com"</span>, <span class="str">"json"</span>)
-    <span class="fn">say</span> data
-<span class="kw">on error</span> e
-    <span class="fn">say</span> <span class="str">"Failed: {e.message}"</span></code></pre>
-    </div>
-
-    <div class="example-card" data-glass="">
-      <div class="example-title" data-en="String Operations" data-ru="Строки">String Operations</div>
-      <pre><code>s = <span class="str">"cream language"</span>
-<span class="fn">say</span> <span class="fn">str_</span>(s, <span class="str">"upper"</span>)
-<span class="fn">say</span> <span class="fn">str_</span>(s, <span class="str">"reverse"</span>)
-<span class="fn">say</span> <span class="fn">str_</span>(s, <span class="str">"repeat"</span>, <span class="num">2</span>)</code></pre>
-    </div>
-  </div>
-</main>
-
-<footer><span>© 2025 MauyaApps</span><span>·</span><a href="https://github.com/MauyaApps/cream-lang" target="_blank">GitHub</a></footer>
-
-<script src="site.js"></script>
+<body data-page="examples">
+<noscript>Cream needs JavaScript to show this page. / Для работы страницы нужен JavaScript.</noscript>
 </body>
 </html>

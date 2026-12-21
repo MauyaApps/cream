@@ -84,7 +84,7 @@
 /* ============================================================
    Cream website — settings, language, liquid glass, navigation
    ============================================================ */
-(function () {
+function creamStart() {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -320,4 +320,42 @@ function initSpy() {
 
 /* ---------- start ---------- */
 buildPanel(); apply(); initDrop(); initSpy();
+}
+
+/* ============================================================
+   Page assembly: every page is a JS module in pages/<name>.js
+   (export const html, optional export function init(app)).
+   The .html files are thin shells that only name their page.
+   ============================================================ */
+(function () {
+  const self = document.currentScript, v = new URL(self.src).searchParams.get('v');
+  const key = document.body.dataset.page || 'home';
+  const mod = import(new URL('pages/' + key + '.js' + (v ? '?v=' + v : ''), self.src).href);   // start downloading right away
+
+  const TABS = [['home', '/', 'Home', 'Главная'], ['docs', '/docs', 'Docs', 'Документация'], ['examples', '/examples', 'Examples', 'Примеры'],
+    ['download', '/download', 'Download', 'Скачать'], ['faq', '/faq', 'FAQ', ''], ['guide', '/guide', 'Guide PDF', 'Гайд PDF']];
+  const tab = t => `<a class="tab${t[0] === key ? ' on' : ''}" href="${t[1]}"${t[0] === key ? ' aria-current="page"' : ''}${t[3] ? ` data-en="${t[2]}" data-ru="${t[3]}"` : ''}>${t[2]}</a>`;
+  const CHROME = `<div class="bg"><div class="ph day"></div><div class="ph night"></div><div class="veil"></div><div class="rays"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<nav id="nav" data-glass="" data-k=".7" data-bz="18">
+  <a class="logo" href="/"><i></i>cream</a>
+  <div class="tabs" id="tabs">
+    ${TABS.map(tab).join('\n    ')}
+    <span class="drop" id="drop" data-glass="" data-k=".55" data-bz="16" hidden></span>
+  </div>
+  <button type="button" class="apple-button gray ib" id="lang" aria-label="Switch language"><span class="lbl">RU</span></button>
+  <button type="button" class="apple-button gray ib" id="theme" aria-label="Switch light and dark theme"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button type="button" class="apple-button gray ib" id="gear" aria-label="Site settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+</nav>`;
+  const FOOTER = '<span>© 2026 MauyaApps</span><span>·</span><a href="https://github.com/MauyaApps/cream-lang" target="_blank" rel="noopener">GitHub</a>';
+
+  mod.then(m => {
+    document.body.insertAdjacentHTML('afterbegin', CHROME);
+    document.body.insertAdjacentHTML('beforeend', `<main class="wrap" id="app">${m.html}</main><footer>${FOOTER}</footer>`);
+    creamStart();
+    if (m.init) m.init(document.getElementById('app'));
+  }).catch(e => {
+    console.error('Cream: could not load page', key, e);
+    document.body.innerHTML = '<p style="padding:40px;font:16px system-ui">Could not load this page. Please reload.</p>';
+  });
 })();
