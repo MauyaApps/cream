@@ -100,7 +100,8 @@ python cream.py hello.cream  # или из исходников
 | 🐧 **Linux** | Скачайте `cream-linux`, затем `chmod +x cream-linux && ./cream-linux hello.cream` |
 | 🍎 **macOS** | Скачайте `cream-macos`, затем `chmod +x cream-macos && ./cream-macos hello.cream` |
 | 🐍 **Python 3.8+** | `git clone https://github.com/MauyaApps/cream.git && cd cream && python cream.py hello.cream` |
-| 📱 **Android (Pydroid 3)** | Положите `cream.py` и свой `.cream`-файл в одну папку и выполните `from cream import Interpreter; Interpreter().run(open("hello.cream").read())` |
+| 💻 **Любой ПК** (Windows / Linux / macOS) | Установите [расширение для VS Code](https://marketplace.visualstudio.com/items?itemName=MauyaApps.cream-language): подсветка синтаксиса, сниппеты и команда запуска для файлов `.cream` |
+| 📱 **Android** | Установите наше приложение [Cream IDE для Android](https://github.com/MauyaApps/cream/releases/latest) (`cream-ide-android.apk`): пишите и запускайте код Cream прямо на телефоне или планшете |
 
 Глобальная установка в Linux:
 
@@ -206,7 +207,7 @@ on error e
 
 ### Расширение для VS Code
 
-[Cream Language в Marketplace](https://marketplace.visualstudio.com/items?itemName=MauyaApps.cream-language) — нажмите `Ctrl+Shift+X`, найдите **Cream Language** от MauyaApps и установите.
+[Cream Language в Marketplace](https://marketplace.visualstudio.com/items?itemName=MauyaApps.cream-language) — работает на любом ПК (Windows, Linux, macOS). Нажмите `Ctrl+Shift+X`, найдите **Cream Language** от MauyaApps и установите.
 
 - Подсветка синтаксиса файлов `.cream`
 - Сниппеты (`if`, `action`, `repeat`, `pipe`…)
