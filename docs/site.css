@@ -254,3 +254,41 @@ pre code{background:none;box-shadow:none;padding:0;color:inherit;font:inherit}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);translate:-50% 24px;opacity:0;padding:12px 22px;--r:999px;--g-floor:.3;z-index:40;font-weight:600;font-size:15px;transition:.4s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 #toast.on{translate:-50% 0;opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;scroll-behavior:auto!important}.rays{animation:none}}
+
+/* ---------- phones & touch ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,.tab,.swatch{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{overscroll-behavior-y:none}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+pre,code,.code,.tabs{-webkit-overflow-scrolling:touch}
+@media(pointer:coarse){
+  .rays{animation:none}
+  .tab{min-height:44px;display:flex;align-items:center;justify-content:center}
+  .swatch{width:44px;height:44px}
+  .dots{gap:6px}
+  .seg button{min-height:42px}
+  .sidebar-link{padding:11px 12px}
+  footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+  .apple-button.small{min-height:44px}
+  .logo{min-height:44px}
+}
+@media(max-width:700px){
+  .day{background-image:url("assets/bg-day-m.webp")}
+  .night{background-image:url("assets/bg-night-m.webp")}
+  #nav{padding:6px 8px 6px 14px;row-gap:4px}
+  .tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:6px}
+  .tab{padding:8px 14px}
+  .hero-title,h1.big-title{font-size:clamp(40px,13vw,64px);margin-bottom:18px}
+  .lead,.subtitle{font-size:17px;line-height:1.5}
+  .plate .lead{margin-bottom:22px}
+  .btns{gap:10px}
+  .btns .apple-button{flex:1 1 140px;justify-content:center}
+  pre{font-size:13px;padding:14px;max-width:100%;overflow-x:auto}
+  footer{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px));font-size:13px}
+  .doc-content section,.card,.faq-item{content-visibility:auto;contain-intrinsic-size:auto 400px}
+  /* settings become a bottom sheet */
+  #panel{top:auto;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-height:min(78dvh,640px);padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));--r:28px;overscroll-behavior:contain;transform-origin:bottom center;transform:translateY(40px) scale(.97)}
+  #panel.open{transform:none}
+  #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+}
+@media(max-width:360px){.tab{padding:8px 11px;font-size:13px}.hero-title,h1.big-title{font-size:38px}}

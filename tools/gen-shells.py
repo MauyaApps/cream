@@ -37,6 +37,8 @@ SHELL = '''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
+  <meta name="theme-color" content="#0b0e24" media="(prefers-color-scheme:dark)"/>
+  <meta name="theme-color" content="#e8f3e6" media="(prefers-color-scheme:light)"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title data-en="{en}" data-ru="{ru}">{en}</title>
   <meta name="description" content="{desc}"/>

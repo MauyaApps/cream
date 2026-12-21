@@ -204,6 +204,7 @@ P.addEventListener('input', e => { const i = e.target; if (i.dataset.k) { S[i.da
 const gear = $('#gear'), themeBtn = $('#theme'), langBtn = $('#lang');
 const closePanel = () => { P.classList.remove('open'); gear && gear.setAttribute('aria-expanded', 'false'); };
 if (gear) gear.onclick = () => { const o = P.classList.toggle('open'); gear.setAttribute('aria-expanded', o); };
+document.addEventListener('pointerdown', e => { if (P.classList.contains('open') && !P.contains(e.target) && !(gear && gear.contains(e.target))) { P.classList.remove('open'); if (gear) gear.setAttribute('aria-expanded', 'false'); } });
 if (themeBtn) themeBtn.onclick = () => { S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; apply(); };
 if (langBtn) langBtn.onclick = () => { S.lang = S.lang === 'ru' ? 'en' : 'ru'; apply(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
@@ -240,6 +241,7 @@ function buildMap(w, h, r, B, z, D) {
   }
   x.putImageData(im, 0, 0); return c.toDataURL();
 }
+const TOUCH = matchMedia('(pointer:coarse),(max-width:700px)').matches;
 function lay(el) {
   let g = GM.get(el);
   if (!g) {
@@ -248,7 +250,7 @@ function lay(el) {
     g.f = defs.lastElementChild; ro.observe(el);
   }
   const w = el.offsetWidth, h = el.offsetHeight, area = w * h;
-  if (!S.glass || !S.refraction || !canRefract || !S.depth || w < 4 || h < 4 || area > 560000 || h > 1000) { el.style.removeProperty('--bf'); return; }
+  if (!S.glass || !S.refraction || !canRefract || !S.depth || w < 4 || h < 4 || area > (TOUCH ? 70000 : 560000) || h > 1000) { el.style.removeProperty('--bf'); return; }
   const cs = getComputedStyle(el).borderTopLeftRadius;
   let r = cs.includes('%') ? Math.min(w, h) * parseFloat(cs) / 100 : parseFloat(cs) || 0; r = Math.min(r, w / 2, h / 2);
   const big = area > 120000;
@@ -273,11 +275,12 @@ const ro = new ResizeObserver(es => {   // wait until a resize (e.g. an opening 
 function layoutAll() { cancelAnimationFrame(q); q = requestAnimationFrame(() => $$('[data-glass]').forEach(lay)); }
 addEventListener('load', layoutAll);
 document.addEventListener('pointermove', e => {
+  if (TOUCH) return;
   const g = e.target.closest && e.target.closest('[data-glass]');
   if (g) { const r = g.getBoundingClientRect(); g.style.setProperty('--mx', e.clientX - r.left + 'px'); g.style.setProperty('--my', e.clientY - r.top + 'px'); }
 });
 addEventListener('pointermove', e => {
-  if (!S.motion) return; const b = $('.bg'); if (!b) return;
+  if (!S.motion || TOUCH) return; const b = $('.bg'); if (!b) return;
   b.style.setProperty('--px', (e.clientX / innerWidth * 2 - 1).toFixed(3)); b.style.setProperty('--py', (e.clientY / innerHeight * 2 - 1).toFixed(3));
 }, { passive: true });
 
