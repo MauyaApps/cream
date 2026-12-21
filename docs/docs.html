@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="site.css"/>
+  <script>if(/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/index\.html$/,'').replace(/\.html$/,'')+location.search+location.hash)</script>
   <script>try{var s=JSON.parse(localStorage.getItem('cream-site-v3')||'{}'),d=document.documentElement,m=matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=(s.theme==='dark'||((s.theme||'auto')==='auto'&&m))?'dark':'light'}catch(e){}</script>
 </head>
 <body>
@@ -16,14 +17,14 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 
 <nav id="nav" data-glass="" data-k=".7" data-bz="18">
-  <a class="logo" href="index.html"><i></i>cream</a>
+  <a class="logo" href="/"><i></i>cream</a>
   <div class="tabs" id="tabs">
-      <a class="tab" href="index.html" data-en="Home" data-ru="Главная">Home</a>
-      <a class="tab on" href="docs.html" aria-current="page" data-en="Docs" data-ru="Документация">Docs</a>
-      <a class="tab" href="examples.html" data-en="Examples" data-ru="Примеры">Examples</a>
-      <a class="tab" href="download.html" data-en="Download" data-ru="Скачать">Download</a>
-      <a class="tab" href="faq.html">FAQ</a>
-      <a class="tab" href="guide.html" data-en="Guide PDF" data-ru="Гайд PDF">Guide PDF</a>
+      <a class="tab" href="/" data-en="Home" data-ru="Главная">Home</a>
+      <a class="tab on" href="/docs" aria-current="page" data-en="Docs" data-ru="Документация">Docs</a>
+      <a class="tab" href="/examples" data-en="Examples" data-ru="Примеры">Examples</a>
+      <a class="tab" href="/download" data-en="Download" data-ru="Скачать">Download</a>
+      <a class="tab" href="/faq">FAQ</a>
+      <a class="tab" href="/guide" data-en="Guide PDF" data-ru="Гайд PDF">Guide PDF</a>
       <span class="drop" id="drop" data-glass="" data-k=".55" data-bz="16" hidden></span>
   </div>
   <button type="button" class="apple-button gray ib" id="lang" aria-label="Switch language"><span class="lbl">RU</span></button>
