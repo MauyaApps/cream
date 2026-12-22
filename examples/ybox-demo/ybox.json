@@ -1,0 +1,9 @@
+{
+  "name": "ybox-demo",
+  "version": "1.0.0",
+  "runtime": "cream",
+  "entry": "main.cream",
+  "description": "Reads its own data file and shows what happens when it asks for more.",
+  "permissions": [],
+  "limits": { "timeout": 5, "memory_mb": 128 }
+}

@@ -232,6 +232,17 @@ python cream_ide_standalone.py
 
 Подсветка синтаксиса, тёмная и светлая темы, 15 языков интерфейса, файловый менеджер, отдельное окно вывода, мини-интерпретатор Cream (переменные, `say`, `repeat`, `for each`), своя папка проектов. Исходники: [`cream_ide_android/`](cream_ide_android) (Flutter).
 
+## YBox: безопасная песочница и пакеты
+
+**YBox** запускает программу только с теми правами, которые вы выдали (файлы, сеть, оболочка, переменные окружения), с лимитами по времени, памяти и выводу, и упаковывает программы в проверяемые бандлы `.ybox`. Сейчас он встроен в Cream, а позже станет отдельным open-source проектом.
+
+```bash
+python3 cream.py ybox run script.cream --allow net:api.github.com,fs.write:./out
+python3 cream.py ybox init myapp && python3 cream.py ybox pack myapp
+```
+
+Подробнее: [ybox/README.md](ybox/README.md)
+
 ## Учебное пособие
 
 Полное PDF-пособие — 10 глав, на английском и русском, для любого уровня.

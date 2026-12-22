@@ -62,6 +62,7 @@ class ErrorCode:
     ASSERT_ERROR     = "E015"
     PKG_ERROR        = "E016"
     TYPE_CHECK_ERROR = "E017"
+    PERMISSION_DENIED = "E018"
 
 _token_cache = {}
 _ast_cache = {}
@@ -929,9 +930,9 @@ class Parser:
         return Program(body)
 
 class Environment:
-    __slots__ = ('vars', 'parent')
-    def __init__(self, parent=None):
-        self.vars = {}; self.parent = parent
+    __slots__ = ('vars', 'parent', 'boundary')
+    def __init__(self, parent=None, boundary=False):
+        self.vars = {}; self.parent = parent; self.boundary = boundary   # boundary: a function scope
 
     def get(self, name):
         if name in self.vars: return self.vars[name]
@@ -939,6 +940,15 @@ class Environment:
         raise CreamRuntimeError(f"Переменная '{name}' не определена", code=ErrorCode.UNDEFINED_VAR)
 
     def set(self, name, value):
+        self.vars[name] = value
+
+    def assign_block(self, name, value):
+        """x = v inside if/while/for updates an existing outer x, but never leaks out of a function."""
+        e = self
+        while e is not None:
+            if name in e.vars: e.vars[name] = value; return
+            if e.boundary: break
+            e = e.parent
         self.vars[name] = value
 
     def assign(self, name, value):
@@ -1120,12 +1130,12 @@ class Interpreter:
             for _ in range(n):
                 start = _t.perf_counter()
                 if isinstance(fn, CreamFunction):
-                    local = Environment(fn.closure); interp.call_stack.append(fn.name)
+                    local = Environment(fn.closure, True); interp.call_stack.append(fn.name)
                     try: interp.exec_block(fn.body, local)
                     except ReturnSignal: pass
                     finally: interp.call_stack.pop()
                 elif isinstance(fn, CreamLambda):
-                    local = Environment(fn.closure); interp.eval_expr(fn.body, local)
+                    local = Environment(fn.closure, True); interp.eval_expr(fn.body, local)
                 elif callable(fn): fn([])
                 elapsed = (_t.perf_counter() - start) * 1000; times.append(elapsed)
             avg = sum(times) / len(times); mn = min(times); mx = max(times)
@@ -1138,12 +1148,12 @@ class Interpreter:
             if not args: raise CreamRuntimeError("time: нужно time(fn)", code=ErrorCode.ARITY_ERROR)
             fn = args[0]; start = _t.perf_counter(); result = None
             if isinstance(fn, CreamFunction):
-                local = Environment(fn.closure); interp.call_stack.append(fn.name)
+                local = Environment(fn.closure, True); interp.call_stack.append(fn.name)
                 try: interp.exec_block(fn.body, local)
                 except ReturnSignal as r: result = r.value
                 finally: interp.call_stack.pop()
             elif isinstance(fn, CreamLambda):
-                local = Environment(fn.closure); result = interp.eval_expr(fn.body, local)
+                local = Environment(fn.closure, True); result = interp.eval_expr(fn.body, local)
             elif callable(fn): result = fn([])
             elapsed = (_t.perf_counter() - start) * 1000
             print(f"time: {elapsed:.4f} ms"); return elapsed
@@ -1797,7 +1807,7 @@ class Interpreter:
 
     def _exec_stmt_core(self, node, env):
         if isinstance(node, Assign):
-            env.set(node.name, self.eval_expr(node.value, env))
+            env.assign_block(node.name, self.eval_expr(node.value, env))
 
         elif isinstance(node, AugAssign):
             current = env.get(node.name); right = self.eval_expr(node.value, env); op = node.op
@@ -2025,7 +2035,7 @@ class Interpreter:
         if callable(callee) and not isinstance(callee, (CreamFunction, CreamLambda, CreamStructType)):
             return callee(args)
         if isinstance(callee, CreamFunction):
-            self.call_stack.append(callee.name); local = Environment(callee.closure)
+            self.call_stack.append(callee.name); local = Environment(callee.closure, True)
             for i, (param_name, param_default) in enumerate(callee.params):
                 if i < len(args): local.set(param_name, args[i])
                 elif param_default is not None: local.set(param_name, self.eval_expr(param_default, env))
@@ -2044,7 +2054,7 @@ class Interpreter:
                             if isinstance(ret_node, Call):
                                 new_callee = self.eval_expr(ret_node.callee, local)
                                 if isinstance(new_callee, CreamFunction) and new_callee.name == callee.name:
-                                    local = Environment(new_callee.closure)
+                                    local = Environment(new_callee.closure, True)
                                     new_args = [self.eval_expr(a, local) for a in ret_node.args]
                                     for j, (pn, pd) in enumerate(new_callee.params):
                                         if j < len(new_args): local.set(pn, new_args[j])
@@ -2062,7 +2072,7 @@ class Interpreter:
                 if not e.call_stack: e.call_stack = list(self.call_stack)
                 raise
         if isinstance(callee, CreamLambda):
-            local = Environment(callee.closure); local.set(callee.param, args[0] if args else None)
+            local = Environment(callee.closure, True); local.set(callee.param, args[0] if args else None)
             return self.eval_expr(callee.body, local)
         if isinstance(callee, CreamStructType):
             fields = {}
@@ -2100,10 +2110,10 @@ class Interpreter:
 
     def _apply_fn(self, fn, value, env):
         if isinstance(fn, CreamLambda):
-            local = Environment(fn.closure); local.set(fn.param, value)
+            local = Environment(fn.closure, True); local.set(fn.param, value)
             return self.eval_expr(fn.body, local)
         if isinstance(fn, CreamFunction):
-            local = Environment(fn.closure); local.set(fn.params[0][0], value)
+            local = Environment(fn.closure, True); local.set(fn.params[0][0], value)
             try: self.exec_block(fn.body, local); return None
             except ReturnSignal as r: return r.value
         if isinstance(fn, _Builtin): return fn.fn([value])
@@ -2112,10 +2122,10 @@ class Interpreter:
 
     def _apply_fn2(self, fn, a, b, env):
         if isinstance(fn, CreamLambda):
-            local = Environment(fn.closure); local.set(fn.param, a)
+            local = Environment(fn.closure, True); local.set(fn.param, a)
             return self.eval_expr(fn.body, local)
         if isinstance(fn, CreamFunction):
-            local = Environment(fn.closure)
+            local = Environment(fn.closure, True)
             if len(fn.params) >= 2: local.set(fn.params[0][0], a); local.set(fn.params[1][0], b)
             elif len(fn.params) == 1: local.set(fn.params[0][0], a)
             try: self.exec_block(fn.body, local); return None
@@ -2295,6 +2305,9 @@ if __name__ == "__main__":
         if cmd == "doc" and len(sys.argv) > 2: run_doc(sys.argv[2])
         elif cmd == "test" and len(sys.argv) > 2: run_test(sys.argv[2])
         elif cmd == "benchmark" and len(sys.argv) > 2: run_benchmark(sys.argv[2])
+        elif cmd == "ybox":
+            from ybox.cli import main as _ybox_main
+            sys.exit(_ybox_main(sys.argv[2:]))
         elif cmd == "help":
             interp = Interpreter(); interp.global_env.get("help").fn([])
         else: run_file(cmd)

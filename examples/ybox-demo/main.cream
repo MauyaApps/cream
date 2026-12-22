@@ -1,0 +1,6 @@
+-- Runs inside YBox: only the folder of this program is readable.
+say "Program data: {file("data.txt")}"
+try
+    say file("/etc/hostname")
+on error e
+    say "Blocked as expected: {e.message}"

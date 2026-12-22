@@ -232,6 +232,17 @@ Download `cream-ide-android.apk` from [Releases](https://github.com/MauyaApps/cr
 
 Syntax highlighting, dark and light themes, 15 interface languages, file manager, separate output window, mini Cream interpreter (variables, `say`, `repeat`, `for each`), custom project folder. Source: [`cream_ide_android/`](cream_ide_android) (Flutter).
 
+## YBox: safe sandbox and packages
+
+**YBox** runs a program with only the permissions you give it (files, network, shell, environment), under time, memory and output limits, and packs programs into verifiable `.ybox` bundles. It is built into Cream now and will become a standalone open-source project.
+
+```bash
+python3 cream.py ybox run script.cream --allow net:api.github.com,fs.write:./out
+python3 cream.py ybox init myapp && python3 cream.py ybox pack myapp
+```
+
+Details: [ybox/README.md](ybox/README.md)
+
 ## Learning guide
 
 A complete PDF guide — 10 chapters, English and Russian, for all levels.

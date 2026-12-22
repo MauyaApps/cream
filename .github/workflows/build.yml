@@ -14,12 +14,12 @@ jobs:
         with:
           python-version: "3.11"
       - name: Syntax check
-        run: python -m py_compile cream.py cream_ide_standalone.py
+        run: python -m py_compile cream.py cream_ide_standalone.py ybox/*.py ybox/adapters/*.py
       - name: Lint (undefined names and real errors)
         run: |
           pip install pyflakes
-          ! python -m pyflakes cream.py | grep -E "undefined name|unable to detect|syntax error"
-      - name: Tests
+          ! python -m pyflakes cream.py ybox | grep -E "undefined name|unable to detect|syntax error"
+      - name: Tests (interpreter + YBox)
         run: python -m unittest discover -s tests -v
 
   extension:
